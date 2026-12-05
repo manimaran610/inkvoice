@@ -237,6 +237,9 @@
     radial-gradient(ellipse 70% 45% at 90% 100%, oklch(0.78 0.14 250 / 0.30) 0%, transparent 60%),
     radial-gradient(ellipse 70% 45% at 10% 0%, oklch(0.78 0.14 290 / 0.28) 0%, transparent 60%);
 }
+.prism-grid-bg:has(.daily-product-summary)::before {
+  background: none !important;
+}
 .prism-grid-bg::after {
   content: "";
   position: fixed;
