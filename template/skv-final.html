@@ -6,11 +6,11 @@
 <title>Invoice {{invoice_number}}</title>
 <style>
   /* The Mustache renderer builds one 30-row table for each printed page. */
-  @page { size: A4 portrait; margin: 8mm; }
+  @page { size: A4 portrait; margin: 11mm 5mm 2mm; }
   * { box-sizing: border-box; }
   :root { --grid:#cfcfcf; }
-  html { width:194mm; max-width:100%; margin:0 auto; }
-  body { margin:0; color:#111; font: 12px/1.4 Arial, Helvetica, sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html { width:200mm; max-width:100%; margin:0 auto; }
+  body { margin:0; color:#111; font: 14px/1.4 Arial, Helvetica, sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 
   table.invoice { width:100%; border-collapse:collapse; table-layout:fixed; }
   .invoice-page { break-after:page; page-break-after:always; }
@@ -18,37 +18,37 @@
   thead { display:table-header-group; }          /* repeats on every page */
   tbody.foot { display:table-row-group; }        /* total + words only once, at the very end */
 
-  .title-cell { border:0 !important; text-align:center; font-size:12px; line-height:1.2; letter-spacing:1px; padding:0 0 2px; font-weight:400; }
+  .title-cell { border:0 !important; text-align:center; font-size:14px; line-height:1.2; letter-spacing:1px; padding:5px 0 4px; font-weight:400; }
   .hd { padding:0 !important; border-left:1.5px solid #111; border-right:1.5px solid #111; border-top:1.5px solid #111; font-weight:400; text-align:left; }
 
   /* Row 1: company (left) + bill no / date / PO (right) */
   .top { display:grid; grid-template-columns:62% 38%; border-bottom:1.5px solid #111; }
   .company { padding:4px 10px; }
-  .company .name { font-size:22px; font-weight:800; text-transform:uppercase; line-height:1.1; margin-bottom:3px; }
-  .company .address { font-family:"Times New Roman", Times, serif; font-size:13px; line-height:1.3; }
-  .company .phone-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; line-height:1.3; font-family:"Times New Roman", Times, serif; font-size:13px; }
-  .company .phone-line .cell { font-family:Arial, Helvetica, sans-serif; font-size:11px; }
-  .company .email { margin-top:6px; font-size:12px; }
+  .company .name { font-size:24px; font-weight:800; text-transform:uppercase; line-height:1.1; margin-bottom:3px; }
+  .company .address { font-family:"Times New Roman", Times, serif; font-size:15px; line-height:1.3; }
+  .company .phone-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; line-height:1.3; font-family:"Times New Roman", Times, serif; font-size:15px; }
+  .company .phone-line .cell { font-family:Arial, Helvetica, sans-serif; font-size:13px; }
+  .company .email { margin-top:6px; font-size:14px; }
   .invoice-meta { border-left:1px solid #111; padding:6px 14px; display:flex; flex-direction:column; justify-content:space-around; }
-  .meta-line { display:grid; grid-template-columns:70px 20px 1fr; font-size:12px; }
+  .meta-line { display:grid; grid-template-columns:70px 20px 1fr; font-size:14px; }
   .meta-line .colon { text-align:center; }
 
   /* Row 2: party (left) + FSSAI / MSME (right) */
   .party-row { display:grid; grid-template-columns:62% 38%; border-bottom:1.5px solid #111; }
-  .party { padding:4px 10px; font-size:12.5px; line-height:1.3; }
-  .party .label { font-size:12px; text-decoration:underline; }
+  .party { padding:4px 10px; font-size:14px; line-height:1.3; }
+  .party .label { font-size:14px; text-decoration:underline; }
   .party .gstin-line { display:flex; gap:80px; }
-  .party .gstin-line .k { font-size:11px; }
-  .regs { border-left:1px solid #111; padding:6px 14px; font-weight:700; font-size:12.5px; display:flex; flex-direction:column; justify-content:space-around; }
+  .party .gstin-line .k { font-size:13px; }
+  .regs { border-left:1px solid #111; padding:6px 14px; font-weight:700; font-size:14.5px; display:flex; flex-direction:column; justify-content:space-around; }
 
   /* Column headings */
-  th.col { font-weight:400; font-size:13px; text-align:center; padding:4px 6px; border-bottom:1px solid #111; border-right:1px solid var(--grid); }
+  th.col { font-weight:400; font-size:15px; text-align:center; padding:4px 6px; border-bottom:1px solid #111; border-right:1px solid var(--grid); }
   th.col:first-child { border-left:1.5px solid #111; }
   th.col:last-child { border-right:1.5px solid #111; }
   th.col.desc { text-align:left; }
 
   /* Item rows: each Mustache page contains exactly 30 rows. */
-  tbody.rows td { height:22px; padding:0 8px; border-left:1px solid var(--grid); border-right:1px solid var(--grid); font-family:"Times New Roman", Times, serif; font-size:14px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  tbody.rows td { height:23px; padding:0 8px; border-left:1px solid var(--grid); border-right:1px solid var(--grid); font-family:"Times New Roman", Times, serif; font-size:16px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   tbody.rows tr.item td { border-bottom:1px solid var(--grid); }
   tbody.rows td:first-child { border-left:1.5px solid #111; }
   tbody.rows td:last-child { border-right:1.5px solid #111; }
@@ -62,12 +62,12 @@
 
   /* Total + amount in words (last page only) */
   tbody.foot td { border-left:1.5px solid #111; border-right:1.5px solid #111; }
-  .total-label { border-top:1.5px solid #111; border-bottom:1.5px solid #111; border-right:0 !important; text-align:right; font-family:"Times New Roman", Times, serif; font-size:12px; font-weight:800; padding:8px 14px; }
-  .total-value { border-top:1.5px solid #111; border-bottom:1.5px solid #111; border-left:0 !important; text-align:right; font-size:13px; font-weight:800; padding:8px 14px; }
-  .words { border-bottom:1.5px solid #111; padding:6px 10px !important; height:60px; vertical-align:top; }
-  .words .label { font-size:12px; }
+  .total-label { border-top:1.5px solid #111; border-bottom:1.5px solid #111; border-right:0 !important; text-align:right; font-family:"Times New Roman", Times, serif; font-size:14px; font-weight:800; padding:8px 14px; }
+  .total-value { border-top:1.5px solid #111; border-bottom:1.5px solid #111; border-left:0 !important; text-align:right; font-size:15px; font-weight:800; padding:8px 14px; }
+  .words { border-bottom:1.5px solid #111; padding:6px 10px !important; height:70px; position:relative; vertical-align:top; }
+  .words .label { font-size:14px; }
   .words .row { display:flex; justify-content:space-between; gap:20px; padding:2px 0 0 26px; }
-  .words .for { white-space:nowrap; padding-right:20px; }
+  .words .for { position:absolute; top:6px; right:10px; white-space:nowrap; }
   .thanks { border-bottom:1.5px solid #111; text-align:center; font-style:italic; font-weight:700; padding:7px 6px; }
 </style>
 </head>
@@ -87,7 +87,7 @@
         <div class="company">
           <div class="name">{{company.name}}</div>
           <div class="address">{{{company.address}}}</div>
-          <div class="phone-line">{{#company.phone}}<span><span class="cell">Cell : </span>{{company.phone}}</span>{{/company.phone}}{{#company.email}}<span>EMail : {{company.email}}</span>{{/company.email}}</div>
+          <div class="phone-line">{{#company.phone}}<span><span class="cell">Cell : </span>{{company.phone}}</span>{{/company.phone}}{{#company.email}}<span>Email : {{company.email}}</span>{{/company.email}}</div>
         </div>
         <div class="invoice-meta">
           <div class="meta-line"><span>Bill No</span><span class="colon">:</span><span>{{invoice_number}}</span></div>
