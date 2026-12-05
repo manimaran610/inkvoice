@@ -598,6 +598,91 @@ describe("Full Invoice Workflow", () => {
     expect(Array.isArray(data.data.months)).toBe(true);
   });
 
+  test("daily product summary aggregates invoices and exports XLSX", async () => {
+    const date = "2099-12-29";
+    const db = getDb();
+    db.run("INSERT INTO customers (id, name) VALUES (?, ?)", [
+      "summary-customer-alex",
+      "Alex Morgan",
+    ]);
+    db.run("INSERT INTO customers (id, name) VALUES (?, ?)", [
+      "summary-customer-morgan",
+      "Morgan Hotel",
+    ]);
+
+    const invoices = [
+      ["summary-invoice-alex-1", "SUMMARY-A-1", "summary-customer-alex", "sent", date],
+      ["summary-invoice-alex-2", "SUMMARY-A-2", "summary-customer-alex", "complete", date],
+      ["summary-invoice-morgan", "SUMMARY-M-1", "summary-customer-morgan", "paid", date],
+      ["summary-invoice-draft", "SUMMARY-D-1", "summary-customer-alex", "draft", date],
+      ["summary-invoice-next-day", "SUMMARY-N-1", "summary-customer-alex", "sent", "2099-12-30"],
+    ];
+    for (const [id, number, customer, status, issueDate] of invoices) {
+      db.run(
+        "INSERT INTO invoices (id, invoice_number, customer_id, status, type, issue_date) VALUES (?, ?, ?, ?, 'invoice', ?)",
+        [id, number, customer, status, issueDate],
+      );
+    }
+
+    const items = [
+      ["summary-invoice-alex-1", "Apple", 1.5, null],
+      ["summary-invoice-alex-1", "Zucchini", 2, null],
+      ["summary-invoice-alex-1", "Ignored description", 1, productId],
+      ["summary-invoice-alex-2", "Apple", 0.5, null],
+      ["summary-invoice-morgan", "Apple", 3, null],
+      ["summary-invoice-morgan", "Mango", 4, null],
+      ["summary-invoice-draft", "Draft product", 99, null],
+      ["summary-invoice-next-day", "Next day product", 100, null],
+    ];
+    for (const [invoiceId, description, quantity, itemProductId] of items) {
+      db.run(
+        "INSERT INTO invoice_items (invoice_id, description, quantity, product_id) VALUES (?, ?, ?, ?)",
+        [invoiceId, description, quantity, itemProductId],
+      );
+    }
+
+    const res = await authed(`/api/v1/reports/product-summary?date=${date}`);
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as {
+      data: {
+        customers: { first_name: string }[];
+        rows: { product_name: string; quantities: number[]; total_quantity: number }[];
+        customer_totals: number[];
+        total_quantity: number;
+      };
+    };
+    expect(data.customers.map((customer) => customer.first_name)).toEqual(["Alex", "Morgan"]);
+    expect(data.rows.map((row) => row.product_name)).toEqual([
+      "Apple",
+      "Mango",
+      "Web Design",
+      "Zucchini",
+    ]);
+    expect(data.rows[0].quantities).toEqual([2, 3]);
+    expect(data.rows[0].total_quantity).toBe(5);
+    expect(data.customer_totals).toEqual([5, 7]);
+    expect(data.total_quantity).toBe(12);
+
+    const xlsx = await authed(`/api/v1/reports/product-summary.xlsx?date=${date}`);
+    expect(xlsx.status).toBe(200);
+    expect(xlsx.headers.get("content-type")).toContain(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    expect(xlsx.headers.get("content-disposition")).toContain("product-summary-2099-12-29.xlsx");
+    const xlsxText = new TextDecoder().decode(await xlsx.arrayBuffer());
+    expect(xlsxText).toContain("DATE:29/12/2099");
+    expect(xlsxText).toContain("ALEX");
+    expect(xlsxText).toContain("MORGAN");
+    expect(xlsxText).toContain("APPLE");
+    expect(xlsxText).toContain("WEB DESIGN");
+    expect(xlsxText).not.toContain("0.###");
+    expect(xlsxText).not.toContain("Draft product");
+    expect(xlsxText).not.toContain("Next day product");
+
+    const invalidDate = await authed("/api/v1/reports/product-summary?date=2099-02-31");
+    expect(invalidDate.status).toBe(400);
+  });
+
   test("tax summary CSV export", async () => {
     const res = await authed("/api/v1/reports/tax-summary/csv");
     expect(res.status).toBe(200);

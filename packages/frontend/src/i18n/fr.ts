@@ -794,6 +794,13 @@ const fr: TranslationKeys = {
   // Rapports
   reports: {
     title: "Rapports",
+    daily_product_summary: "Résumé des produits",
+    summary_date: "Date",
+    print_serial_number: "N°",
+    print_product_name: "NOM DU PRODUIT",
+    export_xlsx: "Exporter en XLSX",
+    no_summary_for_date: "Aucune facture trouvée pour cette date.",
+    total_quantity: "Quantité totale",
     tab_tax_summary: "Récapitulatif des taxes",
     tab_aging: "Balance âgée",
     tab_revenue_customer: "CA par client",

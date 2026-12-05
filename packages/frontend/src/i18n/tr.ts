@@ -780,6 +780,13 @@ const tr: TranslationKeys = {
   // Raporlar
   reports: {
     title: "Raporlar",
+    daily_product_summary: "Ürün Özeti",
+    summary_date: "Tarih",
+    print_serial_number: "SIRA NO",
+    print_product_name: "ÜRÜN ADI",
+    export_xlsx: "XLSX Dışa Aktar",
+    no_summary_for_date: "Bu tarih için fatura bulunamadı.",
+    total_quantity: "Toplam Miktar",
     tab_tax_summary: "Vergi Özeti",
     tab_aging: "Yaşlandırma",
     tab_revenue_customer: "Müşteri Bazlı Gelir",

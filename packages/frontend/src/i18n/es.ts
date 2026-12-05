@@ -791,6 +791,13 @@ const es: TranslationKeys = {
   // Informes
   reports: {
     title: "Informes",
+    daily_product_summary: "Resumen de productos",
+    summary_date: "Fecha",
+    print_serial_number: "N.º",
+    print_product_name: "NOMBRE DEL PRODUCTO",
+    export_xlsx: "Exportar XLSX",
+    no_summary_for_date: "No se encontraron facturas para esta fecha.",
+    total_quantity: "Cantidad total",
     tab_tax_summary: "Resumen de impuestos",
     tab_aging: "Antigüedad de saldos",
     tab_revenue_customer: "Ingresos por cliente",

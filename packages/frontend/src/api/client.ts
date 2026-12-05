@@ -1,5 +1,13 @@
 const API_BASE = "/api/v1";
 
+export interface DailyProductSummaryData {
+  date: string;
+  customers: { id: string; name: string; first_name: string }[];
+  rows: { product_name: string; quantities: number[]; total_quantity: number }[];
+  customer_totals: number[];
+  total_quantity: number;
+}
+
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onUpgradeRequired: ((message: string) => void) | null = null;
@@ -836,6 +844,12 @@ export const api = {
     const query = params ? `?${new URLSearchParams(params).toString()}` : "";
     return request<{ success: boolean; data: any }>(`/reports/currency-breakdown${query}`);
   },
+  getDailyProductSummary: (date: string) =>
+    request<{ success: boolean; data: DailyProductSummaryData }>(
+      `/reports/product-summary?${new URLSearchParams({ date }).toString()}`,
+    ),
+  dailyProductSummaryXlsxUrl: (date: string) =>
+    `${API_BASE}/reports/product-summary.xlsx?${new URLSearchParams({ date }).toString()}`,
   getExchangeRate: (from: string, to?: string) => {
     const q = new URLSearchParams({ from, ...(to ? { to } : {}) }).toString();
     return request<{

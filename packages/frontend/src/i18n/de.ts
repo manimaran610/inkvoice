@@ -805,6 +805,13 @@ const de: TranslationKeys = {
   // Berichte
   reports: {
     title: "Berichte",
+    daily_product_summary: "Produktübersicht",
+    summary_date: "Datum",
+    print_serial_number: "LFD. NR.",
+    print_product_name: "PRODUKTNAME",
+    export_xlsx: "Als XLSX exportieren",
+    no_summary_for_date: "Für dieses Datum wurden keine Rechnungen gefunden.",
+    total_quantity: "Gesamtmenge",
     tab_tax_summary: "Steuerübersicht",
     tab_aging: "Fälligkeitsanalyse",
     tab_revenue_customer: "Umsatz nach Kunde",

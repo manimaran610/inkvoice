@@ -7,6 +7,80 @@ interface DateRangeParams {
   date_to?: string;
 }
 
+export interface DailyProductSummary {
+  date: string;
+  customers: { id: string; name: string; first_name: string }[];
+  rows: { product_name: string; quantities: number[]; total_quantity: number }[];
+  customer_totals: number[];
+  total_quantity: number;
+}
+
+export function getDailyProductSummary(date: string): DailyProductSummary {
+  const rows = getDb()
+    .query(
+      `SELECT i.customer_id, c.name AS customer_name,
+              COALESCE(NULLIF(TRIM(p.name), ''), NULLIF(TRIM(ii.description), ''), 'Unnamed product') AS product_name,
+              SUM(ii.quantity) AS quantity
+       FROM invoices i
+       JOIN customers c ON c.id = i.customer_id
+       JOIN invoice_items ii ON ii.invoice_id = i.id
+       LEFT JOIN products p ON p.id = ii.product_id
+       WHERE i.issue_date = ?
+         AND i.deleted_at IS NULL
+         AND i.status NOT IN ('draft', 'voided')
+         AND (i.type = 'invoice' OR i.type IS NULL)
+       GROUP BY i.customer_id, c.name, product_name
+       ORDER BY product_name COLLATE NOCASE, c.name COLLATE NOCASE`,
+    )
+    .all(date) as {
+    customer_id: string;
+    customer_name: string;
+    product_name: string;
+    quantity: number;
+  }[];
+
+  const customerMap = new Map<string, { id: string; name: string; first_name: string }>();
+  const productQuantities = new Map<string, Map<string, number>>();
+  for (const row of rows) {
+    const name = row.customer_name.trim();
+    customerMap.set(row.customer_id, {
+      id: row.customer_id,
+      name: row.customer_name,
+      first_name: name.split(/\s+/)[0] || row.customer_name,
+    });
+    const quantities = productQuantities.get(row.product_name) ?? new Map<string, number>();
+    quantities.set(row.customer_id, (quantities.get(row.customer_id) ?? 0) + row.quantity);
+    productQuantities.set(row.product_name, quantities);
+  }
+
+  const customers = [...customerMap.values()].sort(
+    (a, b) => a.first_name.localeCompare(b.first_name) || a.name.localeCompare(b.name),
+  );
+  const productNames = [...productQuantities.keys()].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: "base" }),
+  );
+  const summaryRows = productNames.map((product_name) => {
+    const quantitiesByCustomer = productQuantities.get(product_name)!;
+    const quantities = customers.map((customer) => quantitiesByCustomer.get(customer.id) ?? 0);
+    return {
+      product_name,
+      quantities,
+      total_quantity: quantities.reduce((total, quantity) => total + quantity, 0),
+    };
+  });
+  const customer_totals = customers.map((_, index) =>
+    summaryRows.reduce((total, row) => total + row.quantities[index], 0),
+  );
+
+  return {
+    date,
+    customers,
+    rows: summaryRows,
+    customer_totals,
+    total_quantity: customer_totals.reduce((total, quantity) => total + quantity, 0),
+  };
+}
+
 export function getTaxSummary(params: DateRangeParams) {
   const db = getDb();
   const conditions = [

@@ -21,6 +21,7 @@ const ActivityLog = lazy(() => import("@/pages/ActivityLog"));
 const Customers = lazy(() => import("@/pages/Customers"));
 const CustomerView = lazy(() => import("@/pages/CustomerView"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const DailyProductSummary = lazy(() => import("@/pages/DailyProductSummary"));
 const Expenses = lazy(() => import("@/pages/Expenses"));
 const Einvoices = lazy(() => import("@/pages/Einvoices"));
 const Invoices = lazy(() => import("@/pages/Invoices"));
@@ -188,6 +189,7 @@ function App() {
               <Route path="/customers/new" element={<Customers />} />
               <Route path="/customers/:id/edit" element={<Customers />} />
               <Route path="/customers/:id" element={<CustomerView />} />
+              <Route path="/product-summary" element={<DailyProductSummary />} />
               <Route path="/products" element={<Navigate to="/products/all" replace />} />
               <Route path="/products/new" element={<Products />} />
               <Route path="/products/:id" element={<Products />} />

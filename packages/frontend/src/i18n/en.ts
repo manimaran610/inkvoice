@@ -781,6 +781,13 @@ const en = {
   // Reports
   reports: {
     title: "Reports",
+    daily_product_summary: "Product Summary",
+    summary_date: "Date",
+    print_serial_number: "S.NO",
+    print_product_name: "NAME OF VEG",
+    export_xlsx: "Export XLSX",
+    no_summary_for_date: "No invoices found for this date.",
+    total_quantity: "Total Quantity",
     tab_tax_summary: "Tax Summary",
     tab_aging: "Aging",
     tab_revenue_customer: "Revenue by Customer",

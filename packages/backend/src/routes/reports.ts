@@ -9,11 +9,37 @@ import {
   getPaymentLayout,
 } from "../services/accounting-export.formats";
 import * as accountingExport from "../services/accounting-export.service";
+import { buildProductSummaryXlsx } from "../services/product-summary-xlsx";
 import * as reportService from "../services/report.service";
 import { buildCsv, type CsvColumn, csvHeaders } from "../utils/csv";
 import { todayIso } from "../utils/date";
 
 const reports = new Hono();
+
+function validSummaryDate(value: string | undefined): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+reports.get("/product-summary", (c) => {
+  const date = c.req.query("date");
+  if (!validSummaryDate(date)) {
+    return c.json({ success: false, error: "A valid date in YYYY-MM-DD format is required" }, 400);
+  }
+  return c.json({ success: true, data: reportService.getDailyProductSummary(date) });
+});
+
+reports.get("/product-summary.xlsx", (c) => {
+  const date = c.req.query("date");
+  if (!validSummaryDate(date)) {
+    return c.json({ success: false, error: "A valid date in YYYY-MM-DD format is required" }, 400);
+  }
+  const summary = reportService.getDailyProductSummary(date);
+  c.header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  c.header("Content-Disposition", `attachment; filename="product-summary-${date}.xlsx"`);
+  return c.body(buildProductSummaryXlsx(summary));
+});
 
 reports.get("/tax-summary", (c) => {
   const data = reportService.getTaxSummary({

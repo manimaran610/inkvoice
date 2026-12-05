@@ -67,6 +67,7 @@ export function Sidebar({ collapsed }: { collapsed?: boolean }) {
       items: [
         { to: "/", icon: LayoutDashboard, label: t("nav.dashboard") },
         { to: "/invoices", icon: FileText, label: t("nav.invoices") },
+        { to: "/product-summary", icon: Package, label: t("reports.daily_product_summary") },
         { to: "/quotes", icon: ClipboardList, label: t("nav.quotes") },
         { to: "/recurring", icon: Repeat, label: t("nav.recurring") },
       ],
@@ -123,7 +124,9 @@ export function Sidebar({ collapsed }: { collapsed?: boolean }) {
         .map((section) => ({
           ...section,
           items: section.items.filter((item) =>
-            ["/", "/invoices", "/products", "/customers", "/reports"].includes(item.to),
+            ["/", "/invoices", "/products", "/customers", "/reports", "/product-summary"].includes(
+              item.to,
+            ),
           ),
         }))
         .filter((section) => section.items.length > 0)
