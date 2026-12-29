@@ -1,139 +1,183 @@
-const vowels: Record<string, { independent: string; dependent: string }> = {
-  aa: { independent: "ஆ", dependent: "ா" },
-  ee: { independent: "ஈ", dependent: "ீ" },
-  ii: { independent: "ஈ", dependent: "ீ" },
-  oo: { independent: "ஊ", dependent: "ூ" },
-  uu: { independent: "ஊ", dependent: "ூ" },
-  ai: { independent: "ஐ", dependent: "ை" },
-  au: { independent: "ஔ", dependent: "ௌ" },
-  ow: { independent: "ஔ", dependent: "ௌ" },
-  a: { independent: "அ", dependent: "" },
-  i: { independent: "இ", dependent: "ி" },
-  u: { independent: "உ", dependent: "ு" },
-  e: { independent: "எ", dependent: "ெ" },
-  o: { independent: "ஒ", dependent: "ொ" },
+import { transliterate } from "indic-transliterator";
+
+const tamilProductWords: Record<string, string[]> = {
+  apple: ["ஆப்பிள்"],
+  banana: ["வாழைப்பழம்"],
+  beans: ["பீன்ஸ்"],
+  brinjal: ["கத்தரிக்காய்", "கத்திரிக்காய்"],
+  cabbage: ["முட்டைக்கோஸ்", "முட்டைக்கோசு"],
+  carrot: ["கேரட்"],
+  cauliflower: ["காலிஃப்ளவர்", "பூக்கோசு"],
+  chilli: ["மிளகாய்"],
+  "green chilli": ["பச்சை மிளகாய்"],
+  coconut: ["தேங்காய்"],
+  coriander: ["கொத்தமல்லி"],
+  cucumber: ["வெள்ளரிக்காய்"],
+  garlic: ["பூண்டு"],
+  ginger: ["இஞ்சி"],
+  grapes: ["திராட்சை"],
+  lemon: ["எலுமிச்சை"],
+  mango: ["மாம்பழம்"],
+  milk: ["பால்"],
+  onion: ["வெங்காயம்", "பெரிய வெங்காயம்", "சின்ன வெங்காயம்"],
+  orange: ["ஆரஞ்சு"],
+  okra: ["வெண்டைக்காய்"],
+  "lady finger": ["வெண்டைக்காய்"],
+  potato: ["உருளைக்கிழங்கு"],
+  pumpkin: ["பூசணி"],
+  rice: ["அரிசி"],
+  spinach: ["கீரை"],
+  tomato: ["தக்காளி", "நாட்டுத் தக்காளி"],
+  watermelon: ["தர்பூசணி"],
+  turmeric: ["மஞ்சள்"],
+  "curry leaves": ["கறிவேப்பிலை"],
+  "mustard seeds": ["கடுகு"],
+  pepper: ["மிளகு"],
+  tamarind: ["புளி"],
+  "sweet potato": ["சர்க்கரைவள்ளிக்கிழங்கு"],
 };
 
-const consonants: Record<string, string> = {
-  ng: "ங்",
-  nj: "ஞ",
-  ny: "ஞ",
-  zh: "ழ",
-  sh: "ஷ",
-  ch: "ச",
-  th: "த",
-  dh: "த",
-  kh: "க",
-  gh: "க",
-  ph: "ப",
-  bh: "ப",
-  k: "க",
-  g: "க",
-  c: "ச",
-  s: "ச",
-  j: "ஜ",
-  t: "ட",
-  d: "ட",
-  n: "ந",
-  p: "ப",
-  b: "ப",
-  m: "ம",
-  y: "ய",
-  r: "ர",
-  l: "ல",
-  v: "வ",
-  w: "வ",
-  h: "ஹ",
-  f: "ஃப",
-  q: "க",
-  x: "க்ஸ்",
-  z: "ஸ",
+const tamilTanglishAliases: Record<string, string> = {
+  thakkali: "tomato",
+  takkali: "tomato",
+  thengai: "coconut",
+  thenga: "coconut",
+  vengayam: "onion",
+  venkayam: "onion",
+  vankayam: "onion",
+  "pachai milagai": "green chilli",
+  urulaikilangu: "potato",
+  urulaikizhangu: "potato",
+  urulaikilanku: "potato",
+  kathirikai: "brinjal",
+  kaththirikai: "brinjal",
+  katharikkai: "brinjal",
+  vendakkai: "okra",
+  vendakai: "okra",
+  vendaikai: "okra",
+  vazhaipazham: "banana",
+  elumichai: "lemon",
+  poondu: "garlic",
+  poondhu: "garlic",
+  inji: "ginger",
+  keerai: "spinach",
+  milagai: "chilli",
+  pachaimilagai: "green chilli",
+  manjal: "turmeric",
+  puli: "tamarind",
+  milagu: "pepper",
+  karuveppilai: "curry leaves",
+  kadugu: "mustard seeds",
 };
 
-const tamilProductTranslations: Record<string, string> = {
-  apple: "ஆப்பிள்",
-  banana: "வாழைப்பழம்",
-  beans: "பீன்ஸ்",
-  brinjal: "கத்தரிக்காய்",
-  cabbage: "முட்டைக்கோஸ்",
-  carrot: "கேரட்",
-  coconut: "தேங்காய்",
-  coriander: "கொத்தமல்லி",
-  cucumber: "வெள்ளரிக்காய்",
-  garlic: "பூண்டு",
-  ginger: "இஞ்சி",
-  grapes: "திராட்சை",
-  lemon: "எலுமிச்சை",
-  mango: "மாம்பழம்",
-  milk: "பால்",
-  onion: "வெங்காயம்",
-  orange: "ஆரஞ்சு",
-  potato: "உருளைக்கிழங்கு",
-  rice: "அரிசி",
-  tomato: "தக்காளி",
-  thakkali: "தக்காளி",
-  thengai: "தேங்காய்",
-  vengayam: "வெங்காயம்",
+const tamilNameTranslations: Record<string, string[]> = {
+  adayar: ["அடையார்"],
+  adyar: ["அடையார்"],
+  ananda: ["ஆனந்த"],
+  anandha: ["ஆனந்த"],
+  bhavan: ["பவன்"],
+  hotel: ["ஹோட்டல்"],
+  murugesan: ["முருகேசன்"],
 };
 
-const orderedVowels = Object.keys(vowels).sort((a, b) => b.length - a.length);
-const orderedConsonants = Object.keys(consonants).sort((a, b) => b.length - a.length);
-
-function matchToken(input: string, index: number, tokens: string[]): string | undefined {
-  return tokens.find((token) => input.startsWith(token, index));
+function normalize(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ");
 }
 
-export function transliterateTamil(value: string): string {
-  const input = value.toLowerCase();
-  let output = "";
-  let index = 0;
+function productWordChoices(word: string): string[] {
+  const normalized = normalize(word);
+  const nameChoices = tamilNameTranslations[normalized];
+  if (nameChoices) return nameChoices;
+  const alias = tamilTanglishAliases[normalized];
+  const productChoices = tamilProductWords[alias || normalized];
+  if (productChoices) return productChoices;
+  return [translateWord(word)];
+}
 
-  while (index < input.length) {
-    const vowel = matchToken(input, index, orderedVowels);
-    if (vowel) {
-      output += vowels[vowel].independent;
-      index += vowel.length;
-      continue;
-    }
-
-    const consonant = matchToken(input, index, orderedConsonants);
-    if (consonant) {
-      const nextIndex = index + consonant.length;
-      const followingVowel = matchToken(input, nextIndex, orderedVowels);
-      output += consonants[consonant];
-      if (consonant === "x" && !followingVowel) {
-        index = nextIndex;
-        continue;
-      }
-      if (consonant === "ng") output += "க";
-      if (followingVowel) {
-        output += vowels[followingVowel].dependent;
-        index = nextIndex + followingVowel.length;
-      } else {
-        output += "்";
-        index = nextIndex;
-      }
-      continue;
-    }
-
-    const originalCharacter = value[index];
-    output += originalCharacter;
-    index++;
-  }
-
-  return output;
+function translateWord(word: string): string {
+  const normalized = normalize(word);
+  const nameTranslation = tamilNameTranslations[normalized]?.[0];
+  if (nameTranslation) return nameTranslation;
+  const alias = tamilTanglishAliases[normalized];
+  const productChoices = tamilProductWords[alias || normalized];
+  return productChoices?.[0] ?? transliterate(word, "tamil");
 }
 
 export function tamilProductName(value: string): string {
+  const normalized = normalize(value);
+  const nameTranslation = tamilNameTranslations[normalized]?.[0];
+  if (nameTranslation) return nameTranslation;
+  const direct = tamilProductWords[tamilTanglishAliases[normalized] || normalized];
+  if (direct) return direct[0];
   return value
     .split(/(\s+)/)
-    .map((part) => {
-      const lowerPart = part.toLowerCase();
-      const normalized = lowerPart.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
-      const translated = tamilProductTranslations[normalized];
-      if (!translated) return transliterateTamil(part);
-      const wordStart = lowerPart.indexOf(normalized);
-      return `${part.slice(0, wordStart)}${translated}${part.slice(wordStart + normalized.length)}`;
-    })
+    .map((part) => (/^\s+$/.test(part) ? part : translateWord(part)))
     .join("");
+}
+
+export function tamilProductNameSuggestions(value: string): string[] {
+  const words = value.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+
+  const normalized = normalize(value);
+  const nameTranslations = tamilNameTranslations[normalized];
+  if (nameTranslations) return Array.from(new Set(nameTranslations));
+  const direct = tamilProductWords[tamilTanglishAliases[normalized] || normalized];
+  if (direct) return Array.from(new Set(direct));
+
+  const translatedWords = words.map(translateWord);
+  const primary = translatedWords.join(" ");
+  const suggestions = new Set([primary]);
+  for (let index = 0; index < words.length; index++) {
+    for (const choice of productWordChoices(words[index])) {
+      const candidate = [...translatedWords];
+      candidate[index] = choice;
+      suggestions.add(candidate.join(" "));
+    }
+  }
+  return Array.from(suggestions);
+}
+
+export async function fetchTamilTransliterationSuggestions(
+  value: string,
+  signal: AbortSignal,
+  request: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> = fetch,
+): Promise<string[]> {
+  const normalized = normalize(value);
+  if (!normalized || tamilProductWords[normalized]) return [];
+  if (!/[a-z]/i.test(value)) return [];
+
+  const params = new URLSearchParams({
+    text: value,
+    itc: "ta-t-i0-und",
+    num: "13",
+    cp: "0",
+    cs: "0",
+    ie: "utf-8",
+    oe: "utf-8",
+    app: "demopage",
+  });
+  const response = await request(`https://inputtools.google.com/request?${params}`, { signal });
+  if (!response.ok) {
+    throw new Error(`Tamil suggestions request failed (${response.status})`);
+  }
+
+  const payload: unknown = await response.json();
+  if (!Array.isArray(payload) || payload[0] !== "SUCCESS" || !Array.isArray(payload[1])) {
+    throw new Error("Tamil suggestions response was invalid");
+  }
+
+  const suggestions = payload[1].flatMap((entry: unknown) =>
+    Array.isArray(entry) && Array.isArray(entry[1])
+      ? entry[1].filter((candidate: unknown): candidate is string => typeof candidate === "string")
+      : [],
+  );
+  return Array.from(new Set(suggestions.filter((suggestion: string) => suggestion.trim()))).slice(
+    0,
+    5,
+  );
 }

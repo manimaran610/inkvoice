@@ -23,6 +23,8 @@ const es: TranslationKeys = {
     selected: "{{count}} seleccionado(s)",
     no_email: "Sin correo electrónico",
     optional: "Opcional",
+    tamil_suggestions_offline:
+      "Estás sin conexión. Conéctate a internet para obtener mejores sugerencias en tamil; las sugerencias locales siguen disponibles.",
     search_currency: "Buscar moneda...",
     select_currency: "Seleccionar moneda...",
     no_currency_found: "No se encontró ninguna moneda.",
@@ -339,7 +341,7 @@ const es: TranslationKeys = {
     failed_print: "No se pudo cargar la factura para imprimir",
     auto_number_on_send: "Se genera automáticamente al enviar",
     prices_include_tax: "Los precios incluyen impuestos",
-    use_tamil_product_names: "Usar nombres de productos en tamil en la factura",
+    use_tamil_product_names: "Usar nombres de productos y clientes en tamil en la factura",
     cash_discount: "Descuento por pronto pago",
     cash_discount_type: "Tipo de descuento",
     cash_discount_value: "Valor del descuento",
@@ -363,6 +365,12 @@ const es: TranslationKeys = {
     add_customer: "Añadir cliente",
     search_placeholder: "Buscar clientes...",
     name: "Nombre",
+    tamil_name: "Nombre en tamil",
+    tamil_name_hint:
+      "Los nombres comunes se traducen localmente. Otros nombres en inglés o Tanglish se envían a Google Input Tools para obtener sugerencias. Puede editar el resultado.",
+    tamil_name_suggestions: "Nombres en tamil sugeridos",
+    tamil_suggestions_unavailable:
+      "Las sugerencias de tamil en directo no están disponibles; se muestran las sugerencias locales.",
     email: "Correo electrónico",
     phone: "Teléfono",
     no_customers: "Aún no hay clientes.",
@@ -479,7 +487,10 @@ const es: TranslationKeys = {
     name: "Nombre",
     tamil_name: "Nombre en tamil",
     tamil_name_hint:
-      "Se completa automáticamente a partir del nombre en inglés o Tanglish. Puede editarlo.",
+      "Los productos comunes se traducen localmente. Otros nombres en inglés o Tanglish se envían a Google Input Tools para obtener sugerencias. Puede editar el resultado.",
+    tamil_name_suggestions: "Nombres en tamil sugeridos",
+    tamil_suggestions_unavailable:
+      "Las sugerencias de tamil en directo no están disponibles; se muestran las sugerencias locales.",
     sku: "SKU",
     unit_price: "Precio unitario",
     price_customer: "Cliente para precios",

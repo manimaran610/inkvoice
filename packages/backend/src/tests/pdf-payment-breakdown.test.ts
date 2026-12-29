@@ -34,7 +34,10 @@ afterAll(() => {
 
 describe("PDF payment breakdown", () => {
   test("uses stored Tamil product names only when enabled on an invoice", () => {
-    const customer = createCustomer({ name: "Tamil product customer" });
+    const customer = createCustomer({
+      name: "Tamil product customer",
+      tamil_name: "தமிழ் வாடிக்கையாளர்",
+    });
     const product = createProduct({
       name: "Tomato",
       tamil_name: "தக்காளி",
@@ -55,9 +58,11 @@ describe("PDF payment breakdown", () => {
 
     expect(invoice.use_tamil_product_names).toBe(1);
     expect(buildInvoiceContext(invoice.id)?.items[0].description).toBe("தக்காளி");
+    expect(buildInvoiceContext(invoice.id)?.customer.name).toBe("தமிழ் வாடிக்கையாளர்");
 
     getDb().run("UPDATE invoices SET use_tamil_product_names = 0 WHERE id = ?", [invoice.id]);
     expect(buildInvoiceContext(invoice.id)?.items[0].description).toBe("Tomato");
+    expect(buildInvoiceContext(invoice.id)?.customer.name).toBe("Tamil product customer");
   });
 
   test("buildInvoiceContext exposes payments, amount paid, and balance due", () => {

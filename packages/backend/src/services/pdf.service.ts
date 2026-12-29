@@ -202,7 +202,10 @@ export function buildInvoiceContext(invoiceId: string) {
     }),
     customer: customer
       ? {
-          name: customer.name,
+          name:
+            invoice.use_tamil_product_names && customer.tamil_name
+              ? customer.tamil_name
+              : customer.name,
           email: customer.email,
           phone: customer.phone,
           address_line1: customer.address_line1,

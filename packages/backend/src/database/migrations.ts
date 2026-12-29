@@ -1172,6 +1172,20 @@ const MIGRATIONS: Migration[] = [
       addCustomerProductDefaultUnits(db);
     },
   },
+  {
+    version: 38,
+    name: "customer_tamil_name",
+    up: (db) => {
+      addColumnIfMissing(db, "customers", "tamil_name", "TEXT");
+    },
+  },
+  {
+    version: 39,
+    name: "customer_tamil_name_integrity",
+    up: (db) => {
+      addColumnIfMissing(db, "customers", "tamil_name", "TEXT");
+    },
+  },
 ];
 
 export const LATEST_MIGRATION_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
@@ -1197,6 +1211,7 @@ function tableExists(db: Database, name: string): boolean {
 function backfillExistingDb(db: Database): void {
   // Pre-versioning databases skip migration handlers, so ensure this new column exists.
   if (tableExists(db, "products")) addColumnIfMissing(db, "products", "tamil_name", "TEXT");
+  if (tableExists(db, "customers")) addColumnIfMissing(db, "customers", "tamil_name", "TEXT");
   if (tableExists(db, "invoices")) {
     addColumnIfMissing(db, "invoices", "use_tamil_product_names", "INTEGER DEFAULT 0");
   }

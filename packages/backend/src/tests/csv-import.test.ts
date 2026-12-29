@@ -147,13 +147,14 @@ describe("POST /customers/import (dry run)", () => {
 describe("POST /customers/import (real insert)", () => {
   test("creates customers with the mapped fields", async () => {
     const before = (getDb().query("SELECT COUNT(*) as c FROM customers").get() as { c: number }).c;
-    const csv = "name,email,city\nCharlie,charlie@example.com,Boston\nDana,dana@example.com,Berlin";
+    const csv =
+      "name,Tamil Name,email,city\nCharlie,சார்லி,charlie@example.com,Boston\nDana,,dana@example.com,Berlin";
     const res = await app.request("/api/v1/customers/import", {
       method: "POST",
       headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         csv,
-        mapping: { "0": "name", "1": "email", "2": "city" },
+        mapping: { "0": "name", "1": "tamil_name", "2": "email", "3": "city" },
         dry_run: false,
       }),
     });
@@ -165,8 +166,9 @@ describe("POST /customers/import (real insert)", () => {
     expect(after).toBe(before + 2);
 
     const charlie = getDb()
-      .query("SELECT name, email, city FROM customers WHERE name = 'Charlie'")
-      .get() as { name: string; email: string; city: string };
+      .query("SELECT name, tamil_name, email, city FROM customers WHERE name = 'Charlie'")
+      .get() as { name: string; tamil_name: string; email: string; city: string };
+    expect(charlie.tamil_name).toBe("சார்லி");
     expect(charlie.email).toBe("charlie@example.com");
     expect(charlie.city).toBe("Boston");
   });

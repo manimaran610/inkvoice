@@ -23,6 +23,8 @@ const de: TranslationKeys = {
     selected: "{{count}} ausgewählt",
     no_email: "Keine E-Mail",
     optional: "Optional",
+    tamil_suggestions_offline:
+      "Sie sind offline. Stellen Sie eine Internetverbindung her, um bessere Tamil-Vorschläge zu erhalten; lokale Vorschläge sind weiterhin verfügbar.",
     search_currency: "Währung suchen...",
     select_currency: "Währung auswählen...",
     no_currency_found: "Keine Währung gefunden.",
@@ -351,7 +353,7 @@ const de: TranslationKeys = {
     failed_print: "Rechnung konnte nicht zum Drucken geladen werden",
     auto_number_on_send: "Wird beim Senden automatisch erzeugt",
     prices_include_tax: "Preise inkl. Steuer",
-    use_tamil_product_names: "Tamilische Produktnamen auf der Rechnung verwenden",
+    use_tamil_product_names: "Tamilische Produkt- und Kundennamen auf der Rechnung verwenden",
     cash_discount: "Skonto",
     cash_discount_type: "Rabattart",
     cash_discount_value: "Rabattwert",
@@ -375,6 +377,12 @@ const de: TranslationKeys = {
     add_customer: "Kunde hinzufügen",
     search_placeholder: "Kunden suchen...",
     name: "Name",
+    tamil_name: "Tamilischer Name",
+    tamil_name_hint:
+      "Häufige Namen werden lokal übersetzt. Andere englische oder Tanglish-Namen werden für Vorschläge an Google Input Tools gesendet. Sie können das Ergebnis bearbeiten.",
+    tamil_name_suggestions: "Vorgeschlagene tamilische Namen",
+    tamil_suggestions_unavailable:
+      "Live-Tamil-Vorschläge sind nicht verfügbar; lokale Vorschläge werden weiterhin angezeigt.",
     email: "E-Mail",
     phone: "Telefon",
     no_customers: "Noch keine Kunden.",
@@ -490,7 +498,10 @@ const de: TranslationKeys = {
     name: "Name",
     tamil_name: "Tamilischer Name",
     tamil_name_hint:
-      "Wird automatisch aus dem englischen oder Tanglish-Namen ausgefüllt und kann bearbeitet werden.",
+      "Häufige Produkte werden lokal übersetzt. Andere englische oder Tanglish-Namen werden für Vorschläge an Google Input Tools gesendet. Sie können das Ergebnis bearbeiten.",
+    tamil_name_suggestions: "Vorgeschlagene tamilische Namen",
+    tamil_suggestions_unavailable:
+      "Live-Tamil-Vorschläge sind nicht verfügbar; lokale Vorschläge werden weiterhin angezeigt.",
     sku: "SKU",
     unit_price: "Einzelpreis",
     price_customer: "Kunde für Preise",

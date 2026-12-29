@@ -53,6 +53,7 @@ describe("security headers", () => {
     // accidental relaxation gets caught here.
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("connect-src 'self' https://inputtools.google.com");
     expect(csp).not.toContain("unsafe-eval");
     // No 'unsafe-inline' on script-src (style-src may have it for Vite/React)
     const scriptDirective = csp?.split(";").find((d) => d.trim().startsWith("script-src"));

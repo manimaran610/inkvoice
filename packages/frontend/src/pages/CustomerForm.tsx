@@ -1,5 +1,5 @@
 import { Clock, Copy, DollarSign, FileText, Loader2, Save, SearchCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { api } from "@/api/client";
@@ -20,12 +20,14 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { isEmail, maxLength, required, useFormValidation } from "@/hooks/use-form-validation";
+import { useTamilNameSuggestions } from "@/hooks/use-tamil-name-suggestions";
 import { useTranslation } from "@/i18n";
 import { STATUS_COLORS } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/countries";
 import { formatApiError } from "@/lib/format-api-error";
 import { markRowHighlight } from "@/lib/highlight-row";
 import { pushRecentlyViewed } from "@/lib/recently-viewed";
+import { tamilProductName } from "@/lib/tamil-transliteration";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
 
@@ -47,6 +49,7 @@ export default function CustomerForm({ onSave }: Props) {
   const navState = location.state as { returnTo?: string; prefillName?: string } | null;
   const isEdit = !!id && id !== "new";
   const [loading, setLoading] = useState(false);
+  const tamilNameManuallyEdited = useRef(false);
   const [stats, setStats] = useState<{
     invoice_count: number;
     total_revenue: number;
@@ -89,6 +92,7 @@ export default function CustomerForm({ onSave }: Props) {
   }
   const [form, setForm] = useState({
     name: navState?.prefillName ?? "",
+    tamil_name: navState?.prefillName ? tamilProductName(navState.prefillName) : "",
     email: "",
     phone: "",
     address_line1: "",
@@ -112,6 +116,11 @@ export default function CustomerForm({ onSave }: Props) {
     currency: "",
     tags: [] as string[],
   });
+  const {
+    suggestions: tamilNameSuggestions,
+    unavailable: tamilSuggestionsUnavailable,
+    isOnline,
+  } = useTamilNameSuggestions(form.name);
 
   const { validateAll, onBlur, onChange, getError } = useFormValidation({
     name: [
@@ -135,8 +144,10 @@ export default function CustomerForm({ onSave }: Props) {
     if (isEdit) {
       api.getCustomer(id).then((r) => {
         const d = r.data;
+        tamilNameManuallyEdited.current = Boolean(d.tamil_name);
         setForm({
           name: d.name || "",
+          tamil_name: d.tamil_name || tamilProductName(d.name || ""),
           email: d.email || "",
           phone: d.phone || "",
           address_line1: d.address_line1 || "",
@@ -203,11 +214,17 @@ export default function CustomerForm({ onSave }: Props) {
     }
   };
 
-  const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newForm = { ...form, [field]: e.target.value };
+  const setField = (field: string, value: string) => {
+    const newForm = { ...form, [field]: value };
+    if (field === "tamil_name") tamilNameManuallyEdited.current = true;
+    if (field === "name" && !tamilNameManuallyEdited.current) {
+      newForm.tamil_name = tamilProductName(value);
+    }
     setForm(newForm);
     onChange(field as any, newForm as any);
   };
+  const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setField(field, e.target.value);
 
   const outstanding = invoices
     .filter((inv: any) => inv.status === "sent" || inv.status === "overdue")
@@ -267,6 +284,43 @@ export default function CustomerForm({ onSave }: Props) {
                   onBlur={() => onBlur("name", form)}
                   aria-invalid={!!getError("name")}
                 />
+              </FormField>
+              <FormField label={t("customers.tamil_name")} hint={t("customers.tamil_name_hint")}>
+                <Input
+                  value={form.tamil_name}
+                  onChange={set("tamil_name")}
+                  maxLength={255}
+                  dir="auto"
+                />
+                {!isOnline && (
+                  <div
+                    className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400"
+                    role="status"
+                  >
+                    {t("common.tamil_suggestions_offline")}
+                  </div>
+                )}
+                {form.name.trim() && tamilNameSuggestions.length > 0 && (
+                  <fieldset className="mt-2 flex flex-wrap gap-2">
+                    <legend className="sr-only">{t("customers.tamil_name_suggestions")}</legend>
+                    {tamilNameSuggestions.map((suggestion) => (
+                      <Button
+                        key={suggestion}
+                        type="button"
+                        variant={form.tamil_name === suggestion ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setField("tamil_name", suggestion)}
+                      >
+                        {suggestion}
+                      </Button>
+                    ))}
+                  </fieldset>
+                )}
+                {isOnline && tamilSuggestionsUnavailable && (
+                  <p className="text-xs text-muted-foreground" role="status">
+                    {t("customers.tamil_suggestions_unavailable")}
+                  </p>
+                )}
               </FormField>
 
               <div className="grid grid-cols-2 gap-4">

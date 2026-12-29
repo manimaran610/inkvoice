@@ -23,6 +23,8 @@ const tr: TranslationKeys = {
     selected: "{{count}} seçili",
     no_email: "E-posta yok",
     optional: "İsteğe bağlı",
+    tamil_suggestions_offline:
+      "Çevrim dışısınız. Daha iyi Tamilce öneriler için internete bağlanın; yerel öneriler kullanılmaya devam eder.",
     search_currency: "Para birimi ara...",
     select_currency: "Para birimi seç...",
     no_currency_found: "Para birimi bulunamadı.",
@@ -336,7 +338,7 @@ const tr: TranslationKeys = {
     failed_print: "Yazdırma için fatura yüklenemedi",
     auto_number_on_send: "Gonderimde otomatik olusturulur",
     prices_include_tax: "Fiyatlar vergi dahil",
-    use_tamil_product_names: "Faturada Tamilce ürün adlarını kullan",
+    use_tamil_product_names: "Faturada Tamilce ürün ve müşteri adlarını kullan",
     cash_discount: "Erken ödeme indirimi",
     cash_discount_type: "İndirim türü",
     cash_discount_value: "İndirim tutarı",
@@ -360,6 +362,12 @@ const tr: TranslationKeys = {
     add_customer: "Müşteri Ekle",
     search_placeholder: "Müşteri ara...",
     name: "Ad",
+    tamil_name: "Tamilce ad",
+    tamil_name_hint:
+      "Yaygın adlar yerel olarak çevrilir. Diğer İngilizce veya Tanglish adları öneriler için Google Input Tools'a gönderilir. Sonucu düzenleyebilirsiniz.",
+    tamil_name_suggestions: "Önerilen Tamilce adlar",
+    tamil_suggestions_unavailable:
+      "Canlı Tamilce öneriler kullanılamıyor; yerel öneriler gösteriliyor.",
     email: "E-posta",
     phone: "Telefon",
     no_customers: "Henüz müşteri yok.",
@@ -471,7 +479,11 @@ const tr: TranslationKeys = {
     tab_subscription: "Abonelik",
     name: "Ad",
     tamil_name: "Tamilce ad",
-    tamil_name_hint: "İngilizce veya Tanglish addan otomatik doldurulur. Düzenleyebilirsiniz.",
+    tamil_name_hint:
+      "Yaygın ürünler yerel olarak çevrilir. Diğer İngilizce veya Tanglish adları öneriler için Google Input Tools'a gönderilir. Sonucu düzenleyebilirsiniz.",
+    tamil_name_suggestions: "Önerilen Tamilce adlar",
+    tamil_suggestions_unavailable:
+      "Canlı Tamilce öneriler kullanılamıyor; yerel öneriler gösteriliyor.",
     sku: "SKU",
     unit_price: "Birim Fiyat",
     price_customer: "Fiyatlandırma müşterisi",

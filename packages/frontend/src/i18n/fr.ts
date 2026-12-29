@@ -23,6 +23,8 @@ const fr: TranslationKeys = {
     selected: "{{count}} sélectionné(s)",
     no_email: "Pas d'e-mail",
     optional: "Facultatif",
+    tamil_suggestions_offline:
+      "Vous êtes hors ligne. Connectez-vous à Internet pour obtenir de meilleures suggestions en tamoul ; les suggestions locales restent disponibles.",
     search_currency: "Rechercher une devise...",
     select_currency: "Sélectionner une devise...",
     no_currency_found: "Aucune devise trouvée.",
@@ -341,7 +343,7 @@ const fr: TranslationKeys = {
     failed_print: "Échec du chargement de la facture pour impression",
     auto_number_on_send: "Généré automatiquement à l'envoi",
     prices_include_tax: "Prix TTC",
-    use_tamil_product_names: "Utiliser les noms de produits en tamoul sur la facture",
+    use_tamil_product_names: "Utiliser les noms de produits et de clients en tamoul sur la facture",
     cash_discount: "Remise pour paiement anticipé",
     cash_discount_type: "Type de remise",
     cash_discount_value: "Montant de la remise",
@@ -365,6 +367,12 @@ const fr: TranslationKeys = {
     add_customer: "Ajouter un client",
     search_placeholder: "Rechercher des clients...",
     name: "Nom",
+    tamil_name: "Nom en tamoul",
+    tamil_name_hint:
+      "Les noms courants sont traduits localement. Les autres noms anglais ou Tanglish sont envoyés à Google Input Tools pour obtenir des suggestions. Vous pouvez modifier le résultat.",
+    tamil_name_suggestions: "Noms tamouls suggérés",
+    tamil_suggestions_unavailable:
+      "Les suggestions tamoules en direct sont indisponibles ; les suggestions locales restent affichées.",
     email: "E-mail",
     phone: "Téléphone",
     no_customers: "Aucun client pour l'instant.",
@@ -481,7 +489,10 @@ const fr: TranslationKeys = {
     name: "Nom",
     tamil_name: "Nom en tamoul",
     tamil_name_hint:
-      "Rempli automatiquement à partir du nom anglais ou Tanglish. Vous pouvez le modifier.",
+      "Les produits courants sont traduits localement. Les autres noms anglais ou Tanglish sont envoyés à Google Input Tools pour obtenir des suggestions. Vous pouvez modifier le résultat.",
+    tamil_name_suggestions: "Noms tamouls suggérés",
+    tamil_suggestions_unavailable:
+      "Les suggestions tamoules en direct sont indisponibles ; les suggestions locales restent affichées.",
     sku: "SKU",
     unit_price: "Prix unitaire",
     price_customer: "Client pour les tarifs",

@@ -303,7 +303,16 @@ export default function Customers() {
                     onCheckedChange={() => toggleSelect(c.id)}
                   />
                 </TableCell>
-                {isColVisible("name") && <TableCell className="font-medium">{c.name}</TableCell>}
+                {isColVisible("name") && (
+                  <TableCell className="font-medium">
+                    <div>{c.name}</div>
+                    {c.tamil_name && (
+                      <div className="text-sm font-normal text-muted-foreground" dir="auto">
+                        {c.tamil_name}
+                      </div>
+                    )}
+                  </TableCell>
+                )}
                 {isColVisible("email") && (
                   <TableCell className="text-muted-foreground">{c.email || "-"}</TableCell>
                 )}

@@ -39,6 +39,7 @@ import { addDaysIso, todayIso } from "@/lib/date";
 import { formatApiError } from "@/lib/format-api-error";
 import { markRowHighlight } from "@/lib/highlight-row";
 import { consumeInvoiceDraft, saveInvoiceDraft } from "@/lib/invoice-draft";
+import { filterEmptyInvoiceItems } from "@/lib/invoice-line-items";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings.store";
 
@@ -343,6 +344,7 @@ export default function InvoiceForm({ onSave }: Props) {
       if (!f.issue_date) newErrors.issue_date = t("validation.issue_date_required");
       if (f.due_date && f.due_date < f.issue_date)
         newErrors.due_date = t("validation.due_date_after_issue");
+      if (itms.length === 0) newErrors.item_0_description = t("validation.description_required");
       const selectedProducts = new Set<string>();
       itms.forEach((item, i) => {
         if (item.product_id && selectedProducts.has(item.product_id)) {
@@ -481,7 +483,7 @@ export default function InvoiceForm({ onSave }: Props) {
   // Serialize the form + line items into the API payload shape. Shared by
   // autosave, manual submit, and the edit-mode flush in handleAddCustomer.
   const buildPayload = useCallback(
-    () => ({
+    (lineItems: LineItem[] = items) => ({
       ...form,
       // New invoices omit invoice_number — the backend generates a draft number.
       invoice_number: isEdit ? form.invoice_number : undefined,
@@ -490,7 +492,7 @@ export default function InvoiceForm({ onSave }: Props) {
       cash_discount_type: form.cash_discount_type || null,
       cash_discount_value: form.cash_discount_value,
       cash_discount_days: form.cash_discount_days,
-      items: items.map(({ _key, ...item }, i) => ({
+      items: filterEmptyInvoiceItems(lineItems).map(({ _key, ...item }, i) => ({
         ...item,
         sort_order: i,
         product_id: item.product_id || null,
@@ -750,14 +752,18 @@ export default function InvoiceForm({ onSave }: Props) {
   const handleAddCustomer = async (prefillName?: string) => {
     if (!isEdit) {
       saveInvoiceDraft(form, items);
-    } else if (Object.keys(validate(form, items)).length === 0) {
-      setSaveStatus("saving");
-      try {
-        await api.updateInvoice(id!, buildPayload());
-        setLastSavedAt(Date.now());
-        setSaveStatus("saved");
-      } catch {
-        setSaveStatus("error");
+    } else {
+      const lineItems = filterEmptyInvoiceItems(items);
+      if (lineItems.length > 0 && Object.keys(validate(form, lineItems)).length === 0) {
+        if (lineItems.length !== items.length) setItems(lineItems);
+        setSaveStatus("saving");
+        try {
+          await api.updateInvoice(id!, buildPayload(lineItems));
+          setLastSavedAt(Date.now());
+          setSaveStatus("saved");
+        } catch {
+          setSaveStatus("error");
+        }
       }
     }
     navigate("/customers/new", {
@@ -774,14 +780,18 @@ export default function InvoiceForm({ onSave }: Props) {
   const handleAddProduct = async (lineIndex: number, prefillName?: string) => {
     if (!isEdit) {
       saveInvoiceDraft(form, items);
-    } else if (Object.keys(validate(form, items)).length === 0) {
-      setSaveStatus("saving");
-      try {
-        await api.updateInvoice(id!, buildPayload());
-        setLastSavedAt(Date.now());
-        setSaveStatus("saved");
-      } catch {
-        setSaveStatus("error");
+    } else {
+      const lineItems = filterEmptyInvoiceItems(items);
+      if (lineItems.length > 0 && Object.keys(validate(form, lineItems)).length === 0) {
+        if (lineItems.length !== items.length) setItems(lineItems);
+        setSaveStatus("saving");
+        try {
+          await api.updateInvoice(id!, buildPayload(lineItems));
+          setLastSavedAt(Date.now());
+          setSaveStatus("saved");
+        } catch {
+          setSaveStatus("error");
+        }
       }
     }
     navigate("/products/new", {
@@ -826,14 +836,16 @@ export default function InvoiceForm({ onSave }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setHasSubmitted(true);
-    const errs = validate(form, items);
+    const lineItems = filterEmptyInvoiceItems(items);
+    if (lineItems.length > 0 && lineItems.length !== items.length) setItems(lineItems);
+    const errs = validate(form, lineItems.length > 0 ? lineItems : items);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     setLoading(true);
     let createdInvoiceId: string | null = null;
     try {
-      const data = buildPayload();
+      const data = buildPayload(lineItems);
       let result;
       if (isEdit) {
         result = await api.updateInvoice(id!, data);

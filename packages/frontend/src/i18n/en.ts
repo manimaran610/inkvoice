@@ -21,6 +21,8 @@ const en = {
     selected: "{{count}} selected",
     no_email: "No email",
     optional: "Optional",
+    tamil_suggestions_offline:
+      "You're offline. Connect to the internet for better Tamil suggestions; local suggestions are still available.",
     search_currency: "Search currency...",
     select_currency: "Select currency...",
     no_currency_found: "No currency found.",
@@ -333,7 +335,7 @@ const en = {
     failed_print: "Failed to load invoice for printing",
     auto_number_on_send: "Auto-generated on send",
     prices_include_tax: "Prices include tax",
-    use_tamil_product_names: "Use Tamil product names in invoice",
+    use_tamil_product_names: "Use Tamil product and customer names in invoice",
     cash_discount: "Early payment discount",
     cash_discount_type: "Discount type",
     cash_discount_value: "Discount value",
@@ -357,6 +359,12 @@ const en = {
     add_customer: "Add Customer",
     search_placeholder: "Search customers...",
     name: "Name",
+    tamil_name: "Tamil name",
+    tamil_name_hint:
+      "Common names are translated locally. Other English or Tanglish names are sent to Google Input Tools for suggestions. You can edit the result.",
+    tamil_name_suggestions: "Suggested Tamil names",
+    tamil_suggestions_unavailable:
+      "Live Tamil suggestions are unavailable; local suggestions are still shown.",
     email: "Email",
     phone: "Phone",
     no_customers: "No customers yet.",
@@ -469,7 +477,11 @@ const en = {
     tab_subscription: "Subscription",
     name: "Name",
     tamil_name: "Tamil name",
-    tamil_name_hint: "Auto-filled from the English or Tanglish name. You can edit it.",
+    tamil_name_hint:
+      "Common products are translated locally. Other English or Tanglish names are sent to Google Input Tools for suggestions. You can edit the result.",
+    tamil_name_suggestions: "Suggested Tamil names",
+    tamil_suggestions_unavailable:
+      "Live Tamil suggestions are unavailable; local suggestions are still shown.",
     sku: "SKU",
     unit_price: "Unit Price",
     price_customer: "Pricing customer",

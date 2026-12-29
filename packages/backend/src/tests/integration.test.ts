@@ -68,12 +68,28 @@ describe("Full Invoice Workflow", () => {
   test("create customer", async () => {
     const res = await authed("/api/v1/customers", {
       method: "POST",
-      body: JSON.stringify({ name: "Test Corp", email: "test@example.com", phone: "555-0100" }),
+      body: JSON.stringify({
+        name: "Test Corp",
+        tamil_name: "டெஸ்ட் நிறுவனம்",
+        email: "test@example.com",
+        phone: "555-0100",
+      }),
     });
     expect(res.status).toBe(201);
     const data = (await res.json()) as any;
     expect(data.success).toBe(true);
+    expect(data.data.tamil_name).toBe("டெஸ்ட் நிறுவனம்");
     customerId = data.data.id;
+  });
+
+  test("update customer Tamil name", async () => {
+    const res = await authed(`/api/v1/customers/${customerId}`, {
+      method: "PUT",
+      body: JSON.stringify({ name: "Test Corp", tamil_name: "சோதனை நிறுவனம்" }),
+    });
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(data.data.tamil_name).toBe("சோதனை நிறுவனம்");
   });
 
   test("create customer without email (for quote send without SMTP)", async () => {

@@ -1,5 +1,5 @@
 import { Save } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { api } from "@/api/client";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
 import { isPositive, maxLength, required, useFormValidation } from "@/hooks/use-form-validation";
+import { useTamilNameSuggestions } from "@/hooks/use-tamil-name-suggestions";
 import { useTranslation } from "@/i18n";
 import { PRODUCT_UNITS } from "@/lib/constants";
 import { formatApiError } from "@/lib/format-api-error";
@@ -32,6 +33,7 @@ export default function ProductForm({ onSave }: Props) {
   // form): pre-fill the name and return to the caller on save.
   const navState = location.state as { returnTo?: string; prefillName?: string } | null;
   const [loading, setLoading] = useState(false);
+  const tamilNameManuallyEdited = useRef(false);
   const [form, setForm] = useState({
     name: navState?.prefillName ?? "",
     tamil_name: navState?.prefillName ? tamilProductName(navState.prefillName) : "",
@@ -42,6 +44,11 @@ export default function ProductForm({ onSave }: Props) {
     category: "goods",
     is_active: 1,
   });
+  const {
+    suggestions: tamilNameSuggestions,
+    unavailable: tamilSuggestionsUnavailable,
+    isOnline,
+  } = useTamilNameSuggestions(form.name);
 
   const { validateAll, onBlur, onChange, getError } = useFormValidation({
     name: [
@@ -57,6 +64,7 @@ export default function ProductForm({ onSave }: Props) {
     if (isEdit) {
       api.getProduct(id).then((r) => {
         const d = r.data;
+        tamilNameManuallyEdited.current = Boolean(d.tamil_name);
         setForm({
           name: d.name || "",
           tamil_name: d.tamil_name || tamilProductName(d.name || ""),
@@ -102,7 +110,8 @@ export default function ProductForm({ onSave }: Props) {
 
   const setField = (field: string, value: any) => {
     const newForm = { ...form, [field]: value };
-    if (field === "name" && (!form.tamil_name || form.tamil_name === tamilProductName(form.name))) {
+    if (field === "tamil_name") tamilNameManuallyEdited.current = true;
+    if (field === "name" && !tamilNameManuallyEdited.current) {
       newForm.tamil_name = tamilProductName(value);
     }
     setForm(newForm);
@@ -162,6 +171,35 @@ export default function ProductForm({ onSave }: Props) {
               maxLength={255}
               dir="auto"
             />
+            {!isOnline && (
+              <div
+                className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400"
+                role="status"
+              >
+                {t("common.tamil_suggestions_offline")}
+              </div>
+            )}
+            {form.name.trim() && tamilNameSuggestions.length > 0 && (
+              <fieldset className="mt-2 flex flex-wrap gap-2">
+                <legend className="sr-only">{t("products.tamil_name_suggestions")}</legend>
+                {tamilNameSuggestions.map((suggestion) => (
+                  <Button
+                    key={suggestion}
+                    type="button"
+                    variant={form.tamil_name === suggestion ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setField("tamil_name", suggestion)}
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </fieldset>
+            )}
+            {isOnline && tamilSuggestionsUnavailable && (
+              <p className="text-xs text-muted-foreground" role="status">
+                {t("products.tamil_suggestions_unavailable")}
+              </p>
+            )}
           </FormField>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

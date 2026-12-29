@@ -38,6 +38,7 @@ customers.get("/", requirePermission("customers", "read"), (c) => {
 // CSV export — before parameterized routes
 const customerCsvColumns: CsvColumn<Customer>[] = [
   { header: "Name", key: "name" },
+  { header: "Tamil Name", key: "tamil_name" },
   { header: "Email", key: "email" },
   { header: "Phone", key: "phone" },
   { header: "Address Line 1", key: "address_line1" },
@@ -140,6 +141,7 @@ customers.post("/:id/statement/send", requirePermission("customers", "publish"),
 
 const customerSchema = z.object({
   name: z.string().min(1).max(255),
+  tamil_name: z.string().max(255).optional().nullable(),
   email: z.string().email().optional().or(z.literal("")),
   phone: z.string().max(50).optional().or(z.literal("")),
   address_line1: z.string().max(255).optional().or(z.literal("")),
@@ -248,6 +250,7 @@ const batchSchema = z.object({
  */
 const CUSTOMER_FIELDS = [
   "name",
+  "tamil_name",
   "email",
   "phone",
   "address_line1",

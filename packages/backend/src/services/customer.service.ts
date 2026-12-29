@@ -172,11 +172,12 @@ export function createCustomer(data: CustomerInput): Customer & { tags: string[]
   const id = crypto.randomBytes(16).toString("hex");
 
   db.run(
-    `INSERT INTO customers (id, name, email, phone, address_line1, address_line2, city, state, postal_code, country, tax_id, tax_number, einvoice_format, leitweg_id, einvoice_receiver_id, einvoice_receiver_scheme, siren, siret, notes, language, default_template_id, currency)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO customers (id, name, tamil_name, email, phone, address_line1, address_line2, city, state, postal_code, country, tax_id, tax_number, einvoice_format, leitweg_id, einvoice_receiver_id, einvoice_receiver_scheme, siren, siret, notes, language, default_template_id, currency)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       data.name!,
+      data.tamil_name || null,
       data.email || null,
       data.phone || null,
       data.address_line1 || null,
@@ -217,7 +218,7 @@ export function updateCustomer(
   if (!existing) return null;
 
   db.run(
-    `UPDATE customers SET name = ?, email = ?, phone = ?, address_line1 = ?, address_line2 = ?,
+    `UPDATE customers SET name = ?, tamil_name = ?, email = ?, phone = ?, address_line1 = ?, address_line2 = ?,
      city = ?, state = ?, postal_code = ?, country = ?, tax_id = ?, tax_number = ?,
      einvoice_format = ?, leitweg_id = ?, einvoice_receiver_id = ?, einvoice_receiver_scheme = ?,
      siren = ?, siret = ?, notes = ?, language = ?, default_template_id = ?, currency = ?,
@@ -225,6 +226,7 @@ export function updateCustomer(
      WHERE id = ?`,
     [
       data.name!,
+      data.tamil_name || null,
       data.email || null,
       data.phone || null,
       data.address_line1 || null,

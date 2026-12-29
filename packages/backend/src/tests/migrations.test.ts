@@ -306,8 +306,19 @@ describe("schema migration runner", () => {
     ).toThrow();
   });
 
-  test("migrations reach version 37", () => {
-    expect(LATEST_MIGRATION_VERSION).toBe(37);
+  test("migrations reach version 39", () => {
+    expect(LATEST_MIGRATION_VERSION).toBe(39);
+  });
+
+  test("repairs a missing customer Tamil-name column after migration 38", () => {
+    runWith(db, () => runMigrations());
+    db.exec("ALTER TABLE customers DROP COLUMN tamil_name");
+    db.run("DELETE FROM schema_migrations WHERE version = 39");
+
+    runWith(db, () => runMigrations());
+
+    const columns = db.query("PRAGMA table_info(customers)").all() as { name: string }[];
+    expect(columns.some((column) => column.name === "tamil_name")).toBe(true);
   });
 
   test("customer price unit migration preserves the default customer unit", () => {
